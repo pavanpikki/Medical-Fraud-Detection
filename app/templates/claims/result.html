@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Claim Assessment · Medicare Integrity{% endblock %}
+{% block page_title %}Claim Assessment{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('dashboard.index') }}">Dashboard</a><i class="bi bi-chevron-right" aria-hidden="true"></i>Claim result{% endblock %}
+{% block content %}
+{% set p=claim.prediction %}
+{% set is_fraud=p and p.prediction == 'Potential Fraud' %}
+{% set risk=p.risk_level|lower if p else 'low' %}
+<section class="claim-result-heading">
+  <div><span class="eyebrow">Assessment details</span><h2>{{ claim.reference }}</h2><p>Analyzed {{ claim.created_at.strftime('%B %d, %Y at %H:%M') }}</p></div>
+  <div class="report-actions"><a class="btn btn-primary" href="{{ url_for('reports.pdf', claim_id=claim.id) }}"><i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>Download PDF</a><a class="btn btn-outline-secondary" href="{{ url_for('reports.excel', claim_id=claim.id) }}"><i class="bi bi-file-earmark-spreadsheet me-2" aria-hidden="true"></i>Excel</a></div>
+</section>
+<section class="verdict-card {% if is_fraud %}verdict-fraud{% else %}verdict-genuine{% endif %}">
+  <div class="verdict-main"><span class="verdict-icon"><i class="bi {% if is_fraud %}bi-shield-exclamation{% else %}bi-shield-check{% endif %}" aria-hidden="true"></i></span><div><span class="verdict-eyebrow">Model assessment</span><h2>{% if is_fraud %}POTENTIAL FRAUD DETECTED{% else %}GENUINE CLAIM{% endif %}</h2><p>This result is an analytical signal and should be reviewed alongside supporting documentation.</p></div></div>
+  <div class="verdict-gauge-wrap"><canvas id="probabilityGauge" class="probability-gauge" role="img" aria-label="Fraud probability gauge" data-probability="{{ ((p.fraud_probability * 100)|round(1)) if p else 0 }}" data-fraud="{{ 'true' if is_fraud else 'false' }}"></canvas><span class="gauge-center-value">{{ ((p.fraud_probability * 100)|round(1)) if p else 0 }}<small>%</small></span><span class="gauge-caption">Fraud probability</span></div>
+</section>
+<section class="claim-metrics-grid" aria-label="Risk metrics">
+  <article class="card claim-metric"><span class="metric-icon kpi-blue"><i class="bi bi-speedometer2" aria-hidden="true"></i></span><div><span>Risk Score</span><strong>{{ p.risk_score|round(1) if p else 0 }}<small> / 100</small></strong></div><span class="risk-badge risk-{{ risk }}">{{ p.risk_level|title if p else 'Low' }} risk</span></article>
+  <article class="card claim-metric"><span class="metric-icon kpi-amber"><i class="bi bi-activity" aria-hidden="true"></i></span><div><span>Anomaly Score</span><strong>{{ ((p.anomaly_score * 100)|round(1)) if p and p.anomaly_score is not none else 0 }}<small> / 100</small></strong></div></article>
+</section>
+<section class="claim-detail-grid">
+  <article class="card detail-card">
+    <div class="card-heading"><div><h3>Masked Claim Details</h3><p>Personally identifiable details are protected.</p></div><span class="chart-heading-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span></div>
+    <dl class="claim-detail-list">
+      <div><dt>Claim reference</dt><dd>{{ claim.reference }}</dd></div>
+      <div><dt>Patient identifier</dt><dd>{{ claim.patient_token or 'Not provided' }}</dd></div>
+      <div><dt>Provider identifier</dt><dd>{{ claim.provider_token or 'Not provided' }}</dd></div>
+      <div><dt>Claim Amount</dt><dd>{% if claim.claim_amount is not none %}${{ '{:,.2f}'.format(claim.claim_amount) }}{% else %}Not provided{% endif %}</dd></div>
+      <div><dt>Diagnosis code</dt><dd>{{ claim.diagnosis_code or 'Not provided' }}</dd></div>
+      <div><dt>Procedure code</dt><dd>{{ claim.procedure_code or 'Not provided' }}</dd></div>
+      <div><dt>Source</dt><dd>{{ claim.source_type }}</dd></div>
+    </dl>
+  </article>
+  <div class="claim-analysis-column">
+    <article class="card detail-card">
+      <div class="card-heading"><div><h3>Why This Claim Was Flagged</h3><p>Model features associated with this assessment</p></div><span class="chart-heading-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></span></div>
+      {% if explanation_items %}
+      <div class="feature-impact-list">
+        {% for item in explanation_items %}
+        {% set magnitude=item.value|float if item is mapping and item.value is defined else 0 %}
+        <div class="feature-impact">
+          <div class="impact-label"><strong>{% if item is mapping %}{{ item.feature }}{% else %}{{ item }}{% endif %}</strong><span>{{ item.impact if item is mapping and item.impact is defined else 'Indicator' }}</span></div>
+          <progress class="impact-progress" max="100" value="{{ [[(magnitude * 100)|round|int, 5]|max, 100]|min }}" aria-label="Relative model feature importance"></progress>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="inline-empty"><i class="bi bi-info-circle" aria-hidden="true"></i>No significant model indicator was available.</div>{% endif %}
+      <p class="impact-disclaimer">Feature importance is informational and does not establish fraud or explain causality.</p>
+    </article>
+    <article class="card detail-card actions-card">
+      <div class="card-heading"><div><h3>Recommended Prevention Actions</h3><p>Suggested next steps for a human reviewer</p></div><span class="chart-heading-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></span></div>
+      <ul class="action-checklist"><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span>Verify supporting medical documents.</li><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span>Review provider and claim history.</li><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span>Check duplicate billing and code combinations.</li><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span>Send high-risk claims for manual review.</li></ul>
+    </article>
+  </div>
+</section>
+<p class="privacy-notice"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Patient and provider identifiers are masked or pseudonymized. Academic demonstration system, not a certified decision system.</span></p>
+{% endblock %}
+{% block scripts %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="{{ url_for('static', filename='js/claim-result.js') }}"></script>
+{% endblock %}

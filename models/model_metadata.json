@@ -1,0 +1,19 @@
+{
+  "model": "XGBoost",
+  "features": [
+    "ClaimAmount",
+    "ProviderID",
+    "DiagnosisCode",
+    "ProcedureCode",
+    "Age",
+    "Gender",
+    "DaysAdmitted",
+    "Deductible",
+    "ClaimAmountPerDay",
+    "DeductibleRatio",
+    "ProviderClaimCount",
+    "ProviderAverageAmount",
+    "AmountVsProviderAverage"
+  ],
+  "training_date": "2026-12-06T11:01:37.932012+00:00"
+}

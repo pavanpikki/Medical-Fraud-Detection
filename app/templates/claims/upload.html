@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Upload Claims · Medicare Integrity{% endblock %}
+{% block page_title %}Upload Claims{% endblock %}
+{% block breadcrumb %}Upload Claims{% endblock %}
+{% block content %}
+{% if result %}
+<section class="page-intro">
+  <div><span class="eyebrow">Analysis complete</span><h2>Batch Upload Results</h2><p>Your submitted file has been analyzed. Review the claim assessments below.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('claims.upload') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Analyze another file</a>
+</section>
+<section class="results-summary-grid">
+  <article class="card result-summary-card"><span class="summary-icon kpi-blue"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span><div><span class="kpi-label">Files Processed</span><strong>1</strong></div></article>
+  <article class="card result-summary-card"><span class="summary-icon kpi-teal"><i class="bi bi-clipboard2-data" aria-hidden="true"></i></span><div><span class="kpi-label">Claims Analyzed</span><strong>{{ result|length }}</strong></div></article>
+  <article class="card result-summary-card"><span class="summary-icon kpi-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><span class="kpi-label">Files with Issues</span><strong>0</strong></div></article>
+</section>
+<section class="results-list">
+  {% for claim in result %}
+  <article class="card file-result-card">
+    <span class="result-status-strip status-success"></span>
+    <div class="file-result-body">
+      <div class="file-result-heading"><span class="file-type-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><div class="file-result-title"><h3>{{ claim.reference }}</h3><p>Claim assessment ready</p></div><span class="status-badge status-badge-success">Success</span></div>
+      <div class="file-result-meta"><span class="claim-chip"><i class="bi bi-hash" aria-hidden="true"></i>{{ claim.reference }}</span><span class="risk-badge risk-{{ claim.prediction.risk_level|lower }}">{{ claim.prediction.risk_level|title }} risk</span><a class="btn btn-sm btn-outline-primary ms-auto" href="{{ url_for('claims.result', claim_id=claim.id) }}">View result <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+<p class="result-status-help">Status labels: <span class="risk-badge risk-low">Success</span> <span class="status-badge status-badge-partial">Partial</span> <span class="status-badge status-badge-failed">Failed</span>. A row(s) skipped summary is displayed when provided by the analyzer.</p>
+{% else %}
+<section class="page-intro upload-intro">
+  <div><span class="eyebrow">Secure claim analysis</span><h2>Upload a claim file</h2><p>Review and analyze healthcare claims with privacy-first processing.</p></div>
+</section>
+<section class="upload-steps" aria-label="Upload process">
+  <div class="upload-step is-current"><span class="step-number">1</span><span>Upload</span></div><span class="step-connector"></span><div class="upload-step"><span class="step-number">2</span><span>Analyze</span></div><span class="step-connector"></span><div class="upload-step"><span class="step-number">3</span><span>Result</span></div>
+</section>
+<form method="post" enctype="multipart/form-data" id="claimUploadForm" class="upload-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="file" id="claimFileInput" class="visually-hidden" name="claim_file" accept=".csv,.pdf,.png,.jpg,.jpeg" required>
+  <label for="claimFileInput" id="uploadDropzone" class="upload-dropzone">
+    <span class="dropzone-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></span>
+    <strong>Drop your file here, or <span>browse</span></strong>
+    <span class="dropzone-description">You can choose at least one file to analyze · CSV, PDF, PNG, JPG or JPEG · Max 20 MB</span>
+  </label>
+  <div id="selectedFile" class="selected-file-list" aria-live="polite"></div>
+  <div class="upload-form-footer"><div class="upload-privacy-note"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Your file is processed securely. Raw PII is not sent to the ML pipeline.</span></div><button class="btn btn-primary btn-lg" id="analyzeButton" type="submit" disabled><i class="bi bi-stars me-2" aria-hidden="true"></i>Analyze claim</button></div>
+  <div class="upload-overlay" id="uploadOverlay" aria-live="assertive" aria-hidden="true"><div class="upload-progress-card"><span class="upload-spinner"></span><strong>Analyzing your file</strong><span>Validating and preparing your claim securely…</span><div class="progress upload-progress"><div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-label="Analysis in progress"></div></div></div></div>
+</form>
+<details class="required-fields-card">
+  <summary><span><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Minimum required fields</span><i class="bi bi-chevron-down details-chevron" aria-hidden="true"></i></summary>
+  <div class="required-fields-content"><p>Include a claim amount whenever available. Claim files can also include patient or provider IDs, diagnosis and procedure codes, age, gender, days admitted, or deductible.</p><span class="field-chip">Claim Amount</span><span class="field-chip">Diagnosis Code</span><span class="field-chip">Procedure Code</span><p class="required-fields-footnote">Accepted formats: CSV, PDF, PNG, JPG and JPEG. Review any validation messages for row(s) skipped or files marked Partial or Failed.</p></div>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Create account · Medicare Integrity{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <section class="auth-brand-panel">
+    <a class="brand-lockup auth-brand" href="{{ url_for('auth.login') }}"><span class="brand-mark"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span><strong>Medicare</strong><small>INTEGRITY</small></span></a>
+    <div class="auth-brand-content">
+      <span class="eyebrow eyebrow-light">Healthcare analytics, with care</span>
+      <h1>Review with confidence.</h1>
+      <p>A considered workspace for secure, transparent claim analysis.</p>
+      <ul class="feature-list">
+        <li><i class="bi bi-lock" aria-hidden="true"></i><span><strong>Privacy-first anonymization</strong><small>Sensitive identifiers are protected throughout analysis.</small></span></li>
+        <li><i class="bi bi-lightbulb" aria-hidden="true"></i><span><strong>Explainable AI</strong><small>Understand the signals behind each prediction.</small></span></li>
+        <li><i class="bi bi-person-lock" aria-hidden="true"></i><span><strong>Role-based security</strong><small>Access is aligned with each team member's role.</small></span></li>
+      </ul>
+    </div>
+    <div class="auth-brand-foot">Built for responsible review · Academic demonstration</div>
+  </section>
+  <section class="auth-form-panel">
+    <div class="auth-form-wrap register-form-wrap">
+      <span class="eyebrow">Get started</span>
+      <h2>Create your account</h2>
+      <p class="auth-subtitle">Set up a secure account to begin reviewing claims.</p>
+      <form method="post" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-floating">
+          <input class="form-control" id="register-username" name="username" autocomplete="username" placeholder="Username" minlength="3" maxlength="80" required>
+          <label for="register-username">Username</label>
+        </div>
+        <div class="form-floating">
+          <input type="email" class="form-control" id="register-email" name="email" autocomplete="email" placeholder="Email address" required>
+          <label for="register-email">Email address</label>
+        </div>
+        <div class="form-floating password-field">
+          <input type="password" class="form-control" id="register-password" name="password" autocomplete="new-password" placeholder="Password" minlength="10" data-password-strength-input required>
+          <label for="register-password">Password</label>
+          <button type="button" class="password-toggle" data-password-toggle="register-password" aria-label="Show password"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
+        <div class="password-strength" aria-live="polite">
+          <div class="strength-track" aria-hidden="true"><span data-strength-bar></span></div>
+          <span data-strength-label>Use at least 10 characters</span>
+          <ul class="strength-requirements">
+            <li data-rule="length">10+ characters</li><li data-rule="upper">Uppercase</li><li data-rule="lower">Lowercase</li><li data-rule="digit">Number</li><li data-rule="special">Special character</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary btn-lg w-100 auth-submit" type="submit">Create account <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+      <p class="auth-security"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your workspace is protected with secure access.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

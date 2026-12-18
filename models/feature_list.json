@@ -1,0 +1,1 @@
+["ClaimAmount", "ProviderID", "DiagnosisCode", "ProcedureCode", "Age", "Gender", "DaysAdmitted", "Deductible", "ClaimAmountPerDay", "DeductibleRatio", "ProviderClaimCount", "ProviderAverageAmount", "AmountVsProviderAverage"]

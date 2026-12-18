@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Overview · Medicare Integrity{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div><span class="eyebrow">Your workspace</span><h2>Fraud Risk Dashboard</h2><p>Monitor claim activity and review risk signals across your workspace.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('claims.upload') }}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Analyze a claim</a>
+</section>
+<section class="kpi-grid" aria-label="Claim overview">
+  {% set cards=[('Total Claims',total,'bi-files','blue'),('Potential Fraud',fraud,'bi-shield-exclamation','red'),('Genuine',genuine,'bi-shield-check','green'),('High Risk',high_risk,'bi-exclamation-triangle','amber'),('Avg Risk Score',avg_risk,'bi-activity','teal')] %}
+  {% for label,value,icon,tone in cards %}
+  <article class="card kpi-card"><div class="kpi-topline"><span class="kpi-icon kpi-{{ tone }}"><i class="bi {{ icon }}" aria-hidden="true"></i></span><span class="kpi-label">{{ label }}</span></div><div class="kpi-value">{{ value }}{% if label == 'Avg Risk Score' %}<span class="kpi-unit">/ 100</span>{% endif %}</div><div class="kpi-footnote">Across analyzed claims</div></article>
+  {% endfor %}
+</section>
+<section class="chart-grid" aria-label="Claim analytics">
+  <article class="card chart-card">
+    <div class="card-heading"><div><h3>Fraud vs Genuine</h3><p>Prediction breakdown</p></div><span class="chart-heading-icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></span></div>
+    <div class="chart-wrap chart-doughnut"><canvas id="fraudChart" role="img" aria-label="Doughnut chart comparing potential fraud and genuine claims" data-fraud="{{ fraud }}" data-genuine="{{ genuine }}"></canvas></div>
+    <div class="chart-legend"><span><i class="legend-dot dot-red"></i>Potential Fraud <strong>{{ fraud }}</strong></span><span><i class="legend-dot dot-green"></i>Genuine <strong>{{ genuine }}</strong></span></div>
+  </article>
+  <article class="card chart-card">
+    <div class="card-heading"><div><h3>Risk Distribution</h3><p>Claims by risk level</p></div><span class="chart-heading-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span></div>
+    {% set low_count=predictions|selectattr('risk_level','equalto','LOW')|list|length %}
+    {% set medium_count=predictions|selectattr('risk_level','equalto','MEDIUM')|list|length %}
+    {% set high_count=predictions|selectattr('risk_level','equalto','HIGH')|list|length %}
+    {% set critical_count=predictions|selectattr('risk_level','equalto','CRITICAL')|list|length %}
+    <div class="chart-wrap chart-bars"><canvas id="riskChart" role="img" aria-label="Bar chart showing claims by risk level" data-low="{{ low_count }}" data-medium="{{ medium_count }}" data-high="{{ high_count }}" data-critical="{{ critical_count }}"></canvas></div>
+  </article>
+</section>
+<section class="card table-card">
+  <div class="card-heading table-card-heading"><div><h3>Recent Predictions</h3><p>The latest claims analyzed in your workspace</p></div><a class="text-link" href="{{ url_for('claims.upload') }}">Upload claims <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+  {% if recent %}
+  <div class="table-responsive"><table class="table app-table align-middle mb-0"><thead><tr><th>Claim reference</th><th>Prediction</th><th>Risk Score</th><th>Risk level</th><th>Analyzed</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+  {% for claim in recent %}
+  {% set level=claim.prediction.risk_level if claim.prediction else 'PENDING' %}
+  <tr><td><span class="claim-reference">{{ claim.reference }}</span></td><td>{{ claim.prediction.prediction if claim.prediction else 'Pending' }}</td><td>{{ claim.prediction.risk_score|round(1) if claim.prediction else '—' }}{% if claim.prediction %}<span class="table-score-unit">/100</span>{% endif %}</td><td><span class="risk-badge risk-{{ level|lower }}">{{ level|title }}</span></td><td class="text-secondary">{{ claim.created_at.strftime('%b %d, %Y') }}</td><td><a class="btn btn-sm btn-outline-primary view-button" href="{{ url_for('claims.result', claim_id=claim.id) }}">View <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}
+  <div class="empty-state"><span class="empty-icon"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></span><h4>No predictions yet</h4><p>Once you analyze a claim, your recent predictions will appear here.</p><a class="btn btn-primary" href="{{ url_for('claims.upload') }}"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>Upload your first claim</a></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

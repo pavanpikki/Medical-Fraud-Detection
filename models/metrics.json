@@ -1,0 +1,102 @@
+{
+  "selected_model": "XGBoost",
+  "training_date": "2026-12-06T11:01:37.931056+00:00",
+  "dataset": "data/sample/sample_claims.csv",
+  "dataset_version": "synthetic-v1",
+  "metrics": {
+    "Logistic Regression": {
+      "accuracy": 0.8576,
+      "precision": 0.3247863247863248,
+      "recall": 0.7916666666666666,
+      "f1": 0.46060606060606063,
+      "roc_auc": 0.9196454361640671,
+      "pr_auc": 0.6649053622256893,
+      "confusion_matrix": [
+        [
+          996,
+          158
+        ],
+        [
+          20,
+          76
+        ]
+      ]
+    },
+    "Decision Tree": {
+      "accuracy": 0.8848,
+      "precision": 0.3651685393258427,
+      "recall": 0.6770833333333334,
+      "f1": 0.4744525547445255,
+      "roc_auc": 0.843235485268631,
+      "pr_auc": 0.44347281693362606,
+      "confusion_matrix": [
+        [
+          1041,
+          113
+        ],
+        [
+          31,
+          65
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.936,
+      "precision": 0.5833333333333334,
+      "recall": 0.5833333333333334,
+      "f1": 0.5833333333333334,
+      "roc_auc": 0.919365612362796,
+      "pr_auc": 0.5843978160795287,
+      "confusion_matrix": [
+        [
+          1114,
+          40
+        ],
+        [
+          40,
+          56
+        ]
+      ]
+    },
+    "XGBoost": {
+      "accuracy": 0.9448,
+      "precision": 0.7014925373134329,
+      "recall": 0.4895833333333333,
+      "f1": 0.5766871165644172,
+      "roc_auc": 0.9302381210283075,
+      "pr_auc": 0.6704950374092524,
+      "confusion_matrix": [
+        [
+          1134,
+          20
+        ],
+        [
+          49,
+          47
+        ]
+      ]
+    },
+    "LightGBM": {
+      "accuracy": 0.9424,
+      "precision": 0.6714285714285714,
+      "recall": 0.4895833333333333,
+      "f1": 0.5662650602409639,
+      "roc_auc": 0.9071526574234546,
+      "pr_auc": 0.6056725141555949,
+      "confusion_matrix": [
+        [
+          1131,
+          23
+        ],
+        [
+          49,
+          47
+        ]
+      ]
+    },
+    "ANN_MLP": {
+      "status": "unavailable",
+      "reason": "DLL load failed while importing _pywrap_tensorflow_lite_metrics_wrapper: The specified procedure could not be found."
+    }
+  }
+}

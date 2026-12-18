@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin · Medicare Integrity{% endblock %}
+{% block page_title %}Admin{% endblock %}
+{% block breadcrumb %}Admin{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div><span class="eyebrow">Workspace settings</span><h2>Administration</h2><p>Manage access, monitor model versions, and review activity.</p></div>
+</section>
+<section class="kpi-grid admin-kpi-grid" aria-label="Administration statistics">
+  {% set cards=[('Total Users',users,'bi-people','blue'),('Active Users',active_users,'bi-person-check','green'),('Claims Processed',claims,'bi-files','teal'),('Audit Events',audit_events,'bi-journal-text','amber')] %}
+  {% for label,value,icon,tone in cards %}<article class="card kpi-card"><div class="kpi-topline"><span class="kpi-icon kpi-{{ tone }}"><i class="bi {{ icon }}" aria-hidden="true"></i></span><span class="kpi-label">{{ label }}</span></div><div class="kpi-value">{{ value }}</div></article>{% endfor %}
+</section>
+<section class="card table-card admin-users-card">
+  <div class="card-heading table-card-heading"><div><h3>User Management</h3><p>Manage workspace roles and account access</p></div><span class="section-count">{{ users_list|length }} users</span></div>
+  <div class="table-responsive"><table class="table app-table align-middle mb-0"><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+  {% for u in users_list %}
+  <tr><td><span class="user-table-cell"><span class="avatar avatar-small">{{ u.username[:1]|upper }}</span><strong>{{ u.username }}</strong></span></td><td class="text-secondary">{{ u.email }}</td><td><form method="post" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="role-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="visually-hidden" for="role-{{ u.id }}">Role for {{ u.username }}</label><select id="role-{{ u.id }}" name="role" class="form-select form-select-sm"><option value="ADMIN" {{ 'selected' if u.role=='ADMIN' }}>ADMIN</option><option value="ANALYST" {{ 'selected' if u.role=='ANALYST' }}>ANALYST</option><option value="USER" {{ 'selected' if u.role=='USER' }}>USER</option></select><button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form></td><td><span class="status-badge {% if u.active %}status-badge-success{% else %}status-badge-failed{% endif %}">{{ 'Active' if u.active else 'Disabled' }}</span></td><td>{% if u.id != current_user.id %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-quiet" type="submit">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5"><div class="inline-empty">No users found.</div></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="admin-bottom-grid">
+  <article class="card table-card">
+    <div class="card-heading table-card-heading"><div><h3>Model Versions</h3><p>Registered analysis models</p></div><i class="bi bi-cpu card-heading-symbol" aria-hidden="true"></i></div>
+    {% if models %}<div class="model-version-list">{% for model in models %}<div class="model-version-row"><span class="model-icon"><i class="bi bi-box" aria-hidden="true"></i></span><div class="model-version-copy"><strong>{{ model.name }}</strong><span>Version {{ model.version }}{% if model.dataset_version %} · Dataset {{ model.dataset_version }}{% endif %}</span></div><span class="status-badge {% if model.active %}status-badge-success{% else %}status-badge-neutral{% endif %}">{{ 'Active' if model.active else 'Inactive' }}</span></div>{% endfor %}</div>
+    {% else %}<div class="empty-state empty-state-compact"><span class="empty-icon"><i class="bi bi-cpu" aria-hidden="true"></i></span><h4>No model versions</h4><p>Registered model versions will appear here.</p></div>{% endif %}
+  </article>
+  <article class="card table-card audit-card">
+    <div class="card-heading table-card-heading"><div><h3>Recent Audit Log</h3><p>Latest workspace events</p></div><i class="bi bi-journal-check card-heading-symbol" aria-hidden="true"></i></div>
+    <div class="table-responsive audit-table-wrap"><table class="table app-table audit-table align-middle mb-0"><thead><tr><th>Action</th><th>Status</th><th>Time</th></tr></thead><tbody>{% for log in logs %}<tr><td><strong>{{ log.action }}</strong></td><td><span class="status-badge {% if log.status == 'SUCCESS' %}status-badge-success{% else %}status-badge-failed{% endif %}">{{ log.status|title }}</span></td><td class="text-secondary">{{ log.timestamp.strftime('%b %d, %H:%M') }}</td></tr>{% else %}<tr><td colspan="3"><div class="inline-empty">No audit activity yet.</div></td></tr>{% endfor %}</tbody></table></div>
+  </article>
+</section>
+{% endblock %}
